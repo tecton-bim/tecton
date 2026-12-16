@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТЕКТОН — Цифровой конвейер проектирования</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="auth-screen">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div id="auth-logo"></div>
+                <h1>ТЕКТОН</h1>
+                <p>Цифровой конвейер проектирования</p>
+            </div>
+            <div class="tabs">
+                <button id="tab-login" type="button" onclick="setAuthMode('login')" class="active">Вход</button>
+                <button id="tab-register" type="button" onclick="setAuthMode('register')">Регистрация</button>
+            </div>
+            <form onsubmit="handleAuth(event)">
+                <div id="register-fields" class="hidden">
+                    <label>ФИО / Название компании</label>
+                    <input id="user-name" type="text" placeholder="Иван Петров">
+                </div>
+                <div>
+                    <label>Роль в контуре</label>
+                    <select id="user-role">
+                        <option value="ГИП-координатор">ГИП-координатор</option>
+                        <option value="Заказчик (Технический заказчик)">Заказчик (Технический заказчик)</option>
+                        <option value="Исполнитель / Проектировщик">Исполнитель / Проектировщик</option>
+                    </select>
+                </div>
+                <div><label>Email</label><input type="email" value="gip@tekton-bim.ru" required></div>
+                <div><label>Пароль</label><input type="password" value="12345678" required></div>
+                <button type="submit" class="btn-primary">Войти в рабочий контур</button>
+            </form>
+            <button type="button" onclick="enterApp('ГИП-координатор')" class="btn-tg">✈ Быстрый вход через Telegram (Демо)</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div id="header-logo"></div>
+                <div>
+                    <div class="brand-title">ТЕКТОН — Цифровой конвейер проектирования</div>
+                    <div class="brand-sub">Единая среда управления проектной документацией и расчетами</div>
+                </div>
+            </div>
+            <div class="user-box">
+                <div id="header-avatar" class="avatar">ГК</div>
+                <div>
+                    <div id="header-username" style="color:#fff;font-weight:600">ГИП-координатор</div>
+                    <button onclick="toggleModal('profile-modal', true)" class="link-btn">Личный кабинет • #KR-408</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="nav-list">
+                <button class="nav-item active" onclick="switchTab('dashboard', this)">📊 Рабочий стол <span class="nav-pill">Live</span></button>
+                <button class="nav-item" onclick="switchTab('projects', this)">📁 Реестр проектов <span id="nav-proj-count" class="nav-pill">4</span></button>
+                <button class="nav-item" onclick="switchTab('market', this)">⚖️ Биржа заказов <span id="nav-lots-count" class="nav-pill">3</span></button>
+                <button class="nav-item" onclick="switchTab('escrow', this)">💳 Эскроу-счета <span class="nav-pill">Т-Банк</span></button>
+                <button class="nav-item" onclick="toggleModal('profile-modal', true)">⚙️ Настройки профиля</button>
+            </div>
+            <div class="item-box" style="font-size:11px;color:#94a3b8">
+                <div style="color:#38bdf8;font-weight:600;margin-bottom:4px">Статус контура</div>
+                <div>• Шифрование: Активно</div>
+                <div>• Шлюз Эскроу: Подключен</div>
+                <div>• Регион: РФ (Казань / Москва)</div>
+            </div>
+        </aside>
+
+        <main class="main-area">
+            <div class="role-bar">
+                <div class="role-group">
+                    <span>Демо-переключатель роли (в рабочей версии определяется при входе):</span>
+                    <button onclick="switchRole('gip', this)" class="role-btn active">ГИП-координатор</button>
+                    <button onclick="switchRole('client', this)" class="role-btn">Заказчик А</button>
+                    <button onclick="switchRole('worker', this)" class="role-btn">Исполнитель #KR-408</button>
+                </div>
+                <span id="isolation-badge" class="badge">🛡 Доступ: Все проекты (4)</span>
+            </div>
+
+            <!-- Вкладка 1: Рабочий стол -->
+            <section id="tab-dashboard" class="tab-section">
+                <div id="stats-bar" class="stats-grid"></div>
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-head">
+                            <h2>Структура проектов</h2>
+                            <div style="display:flex;align-items:center;gap:6px">
+                                <span id="projects-count" class="card-count">4 объекта</span>
+                                <button id="new-project-btn" onclick="toggleModal('create-modal', true)" class="btn-add">+ Проект / Лот</button>
+                            </div>
+                        </div>
+                        <div style="font-size:11px;color:#64748b">Нажмите на проект, чтобы раскрыть список документов</div>
+                        <div id="projects-tree" style="display:flex;flex-direction:column;gap:8px"></div>
+                    </div>
+
+                                        <div class="card">
+                        <div class="card-head">
+                            <h2>Маршрут согласования</h2>
+                            <span id="wf-stage-badge" class="card-count">Этап 4 из 4</span>
+                        </div>
+                        <div class="item-box">
+                            <div class="meta-row"><span style="color:#94a3b8">Документ:</span><strong id="active-doc-title" style="color:#fff">142-26-КР1.2 (Каркас)</strong></div>
+                            <div class="meta-row"><span style="color:#94a3b8">Объект:</span><span id="active-doc-obj" style="color:#fff">ЖК «Северный»</span></div>
+                            <div class="meta-row"><span style="color:#94a3b8">Исполнитель:</span><strong id="executor-label" style="color:#fff">Иван Петров (#KR-408)</strong></div>
+                            <div class="meta-row"><span style="color:#94a3b8">Срок сдачи:</span><span class="text-amber">20.12.2026</span></div>
+                        </div>
+
+                        <div class="item-box">
+                            <div style="color:#fff;font-weight:600;font-size:12px;margin-bottom:8px">Цепочка согласования:</div>
+                            <div id="workflow-steps" class="workflow-chain"></div>
+                        </div>
+
+                        <div style="display:flex;gap:8px;margin-top:auto">
+                            <button onclick="openDocModal('142-26-КР1.2 (Каркас)', 'ЖК «Северный»')" class="btn-secondary" style="width:auto;padding:0 14px">📂 Версии и файлы</button>
+                            <button id="action-btn" onclick="handleWorkflowAction()" class="btn-action">✓ Утвердить и разблокировать Эскроу</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h2>Биржа мощностей и Эскроу</h2>
+                            <span class="card-count">Сплит Т-Банк</span>
+                        </div>
+                        <div id="lots-list" style="display:flex;flex-direction:column;gap:10px"></div>
+                        <button onclick="switchTab('market', document.querySelectorAll('.nav-item')[2])" class="btn-secondary" style="margin-top:auto">Перейти на биржу заказов →</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <h2>Журнал событий конвейера</h2>
+                        <span class="card-count">Последние операции</span>
+                    </div>
+                    <div class="feed-grid">
+                        <div class="feed-item"><div class="feed-time">Сегодня, 10:42 • ЖК «Северный»</div>Исполнитель #KR-408 загрузил <strong>142-26-КР1.2 (Rev 2)</strong> на проверку ГИПу.</div>
+                        <div class="feed-item" style="border-color:#34d399"><div class="feed-time">Вчера, 17:15 • БЦ «Высота»</div>Раздел <strong>210-26-КЖ0</strong> утвержден. Сплит-выплата 310 000 ₽ проведена.</div>
+                        <div class="feed-item" style="border-color:#fbbf24"><div class="feed-time">Вчера, 14:20 • Школа №14</div>Опубликован новый лот <strong>#94 (Вентиляция ОВиК)</strong> на сумму 240 000 ₽.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Вкладка 2: Реестр проектов -->
+                       <section id="tab-projects" class="tab-section hidden">
+                <div class="card">
+                    <div class="card-head">
+                        <h2>Реестр строительных объектов и разделов</h2>
+                        <button onclick="toggleModal('create-modal', true)" class="btn-add">+ Добавить объект</button>
+                    </div>
+                    <div style="overflow-x:auto">
+                        <table class="data-table">
+                            <thead><tr><th>Объект / Контур</th><th>Разделы документации</th><th>Готовность</th><th>Действие</th></tr></thead>
+                            <tbody id="full-projects-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-market" class="tab-section hidden">
+                <div class="card">
+                    <div class="card-head">
+                        <h2>Биржа проектных мощностей</h2>
+                        <div style="display:flex;gap:6px">
+                            <button onclick="filterMarket('all')" class="btn-secondary" style="width:auto;padding:5px 12px">Все лоты</button>
+                            <button onclick="filterMarket('open')" class="btn-add">Только свободные</button>
+                        </div>
+                    </div>
+                    <div id="full-market-grid" class="grid" style="margin-top:0"></div>
+                </div>
+            </section>
+
+            <section id="tab-escrow" class="tab-section hidden">
+                <div id="escrow-summary" class="stats-grid"></div>
+                <div class="card">
+                    <div class="card-head">
+                        <h2>Реестр сплит-счетов и актов КС-2 (Т-Банк Бизнес)</h2>
+                        <span class="card-count">Автоматическое расщепление платежей</span>
+                    </div>
+                    <div style="overflow-x:auto">
+                        <table class="data-table">
+                            <thead><tr><th>Лот / Этап</th><th>Контрагент</th><th>Сумма этапа</th><th>Комиссия</th><th>Статус Эскроу</th></tr></thead>
+                            <tbody id="escrow-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal-root"></div>
+    <script src="app.js"></script>
+</body>
+</html>
